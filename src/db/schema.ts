@@ -1,12 +1,9 @@
-import { sqliteTable, integer, text } from "drizzle-orm/sqlite-core";
+// Notice we import from 'pg-core' now, not 'sqlite-core'
+import { pgTable, serial, text, boolean, timestamp } from "drizzle-orm/pg-core";
 
-export const todos = sqliteTable("todos", {
-  // autoIncrement handles the ID automatically
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const todos = pgTable("todos", {
+  id: serial("id").primaryKey(), // 'serial' is Postgres for auto-increment
   text: text("text").notNull(),
-  // Drizzle stores boolean as 0 or 1 in SQLite, but gives you true/false in JS
-  completed: integer("completed", { mode: "boolean" }).default(false),
-  createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
-    () => new Date(),
-  ),
+  completed: boolean("completed").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
 });
